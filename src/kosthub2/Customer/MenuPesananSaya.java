@@ -1,0 +1,680 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package kosthub2.Customer;
+
+import kosthub2.MenuUploadBukti;
+import kosthub2.auth.FormLogin;
+import kosthub2.classkos.UserSession;
+
+/**
+ *
+ * @author ASUS
+ */
+public class MenuPesananSaya extends javax.swing.JFrame {
+
+    /**
+     * Creates new form MenuPesananSaya
+     */
+    public MenuPesananSaya() {
+
+        initComponents();
+        jtbPesanan.getTableHeader().setReorderingAllowed(false);
+        this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
+        loadTabelPesanan("");
+        String namaUser = UserSession.getNamaPengguna();
+        lblHalo.setText("Halo, " + namaUser + "!");
+        lblSesion.setText( namaUser);
+        
+         // 1. Ambil header tabelnya (Sesuaikan jTable1 jika beda)
+        javax.swing.table.JTableHeader headerTabel = jtbPesanan.getTableHeader();
+        headerTabel.setPreferredSize(new java.awt.Dimension(headerTabel.getWidth(), 35));
+        jtbPesanan.setShowHorizontalLines(true);
+        jtbPesanan.setShowVerticalLines(true);
+        jtbPesanan.setGridColor(new java.awt.Color(230, 230, 230));
+        headerTabel.setPreferredSize(new java.awt.Dimension(headerTabel.getWidth(), 35));
+        javax.swing.table.DefaultTableCellRenderer warnaHeader = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+
+                java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                c.setBackground(new java.awt.Color(7, 46, 51));
+                c.setForeground(java.awt.Color.WHITE);
+                c.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 18));
+                ((javax.swing.JComponent) c).setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 1, java.awt.Color.WHITE));
+
+                return c;
+            }
+        };
+
+        warnaHeader.setHorizontalAlignment(javax.swing.JLabel.CENTER);
+        for (int i = 0; i < jtbPesanan.getModel().getColumnCount(); i++) {
+            jtbPesanan.getColumnModel().getColumn(i).setHeaderRenderer(warnaHeader);
+        }
+    }
+
+    private void loadTabelPesanan(String keyword) { // <--- TAMBAH Parameter di sini
+        // Menggunakan jTable1 sesuai nama variabel tabel di desainmu
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) jtbPesanan.getModel();
+        model.setRowCount(0);
+
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("#,###");
+        java.text.DecimalFormatSymbols simbol = new java.text.DecimalFormatSymbols();
+        simbol.setGroupingSeparator('.');
+        formatter.setDecimalFormatSymbols(simbol);
+
+        try {
+            java.sql.Connection conn = kosthub2.classkos.KoneksiDB.getConnection();
+
+            // --- BAGIAN SQL YANG DIUBAH ---
+            // KUNCI: Harus selalu memfilter berdasarkan ID User yang login
+            String sql = "SELECT b.Bookings_id, k.nomor_kamar, b.check_in_date, b.check_out_date, k.harga, b.status "
+                    + "FROM bookings b "
+                    + "JOIN booking_rooms br ON b.Bookings_id = br.booking_id "
+                    + "JOIN kamar k ON br.room_id = k.id_kamar "
+                    + "WHERE b.user_id = ?";
+
+            // Tambahkan filter Nomor Kamar atau ID Booking jika user mengetik sesuatu
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                sql += " AND (k.nomor_kamar LIKE '%" + keyword + "%' OR b.Bookings_id LIKE '%" + keyword + "%')";
+            }
+            // ------------------------------
+
+            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            pst.setInt(1, UserSession.getIdPengguna()); // Ambil ID dari sesi
+            java.sql.ResultSet rs = pst.executeQuery();
+
+            while (rs.next()) {
+                long hargaKamarAngka = rs.getLong("harga");
+
+                model.addRow(new Object[]{
+                    rs.getString("Bookings_id"),
+                    rs.getString("nomor_kamar"),
+                    rs.getString("check_in_date"),
+                    rs.getString("check_out_date"),
+                    "Rp " + formatter.format(hargaKamarAngka),
+                    rs.getString("status")
+                });
+            }
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat pesanan: " + e.getMessage());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        jPanel4 = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        lblSesion = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jtfCari = new javax.swing.JTextField();
+        btnCari = new javax.swing.JButton();
+        jPanel6 = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        btnCariKamar = new javax.swing.JButton();
+        btnPesananSaya = new javax.swing.JButton();
+        btnProfil = new javax.swing.JButton();
+        jLabel4 = new javax.swing.JLabel();
+        btnKeluar = new javax.swing.JButton();
+        jLabel6 = new javax.swing.JLabel();
+        btnProfil1 = new javax.swing.JButton();
+        jLabel10 = new javax.swing.JLabel();
+        lblHalo = new javax.swing.JLabel();
+        btnUpload = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jtbPesanan = new javax.swing.JTable();
+        btnRefress = new javax.swing.JButton();
+        btnCariKamar2 = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+        btnPesananSaya2 = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel4.setLayout(new java.awt.BorderLayout());
+
+        jPanel5.setBackground(new java.awt.Color(5, 22, 26));
+
+        jLabel1.setFont(new java.awt.Font("Stencil", 1, 36)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setText("KOST");
+
+        jLabel2.setFont(new java.awt.Font("Stencil", 1, 36)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(15, 150, 156));
+        jLabel2.setText("HUB");
+
+        jLabel7.setFont(new java.awt.Font("Stencil", 1, 18)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel7.setText("PELANGGAN");
+        jLabel7.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+
+        lblSesion.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        lblSesion.setForeground(new java.awt.Color(255, 255, 255));
+        lblSesion.setText("jLabel8");
+        lblSesion.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/orang.png"))); // NOI18N
+        jLabel9.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+
+        jPanel2.setBackground(new java.awt.Color(5, 22, 26));
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        jtfCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jtfCariActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.ipadx = 334;
+        gridBagConstraints.ipady = 13;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(29, 118, 26, 0);
+        jPanel2.add(jtfCari, gridBagConstraints);
+
+        btnCari.setBackground(new java.awt.Color(7, 46, 51));
+        btnCari.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnCari.setForeground(new java.awt.Color(255, 255, 255));
+        btnCari.setText("CARI");
+        btnCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCariActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.ipady = 9;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(29, 6, 26, 146);
+        jPanel2.add(btnCari, gridBagConstraints);
+
+        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addGap(31, 31, 31)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel9)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lblSesion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, 114, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel5Layout.createSequentialGroup()
+                        .addComponent(jLabel9)
+                        .addGap(10, 10, 10))
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblSesion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+        );
+
+        jPanel4.add(jPanel5, java.awt.BorderLayout.NORTH);
+
+        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
+
+        jPanel1.setBackground(new java.awt.Color(7, 46, 51));
+
+        jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 12)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel3.setText("MENU UTAMA");
+
+        btnCariKamar.setBackground(new java.awt.Color(5, 22, 26));
+        btnCariKamar.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnCariKamar.setForeground(new java.awt.Color(255, 255, 255));
+        btnCariKamar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/kamar.png"))); // NOI18N
+        btnCariKamar.setText("CARI KAMAR");
+        btnCariKamar.setContentAreaFilled(false);
+        btnCariKamar.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnCariKamar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCariKamarActionPerformed(evt);
+            }
+        });
+
+        btnPesananSaya.setBackground(new java.awt.Color(5, 22, 26));
+        btnPesananSaya.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnPesananSaya.setForeground(new java.awt.Color(255, 255, 255));
+        btnPesananSaya.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/book.png"))); // NOI18N
+        btnPesananSaya.setText("PESANAN SAYA");
+        btnPesananSaya.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnPesananSaya.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesananSayaActionPerformed(evt);
+            }
+        });
+
+        btnProfil.setBackground(new java.awt.Color(5, 22, 26));
+        btnProfil.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnProfil.setForeground(new java.awt.Color(255, 255, 255));
+        btnProfil.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/person.png"))); // NOI18N
+        btnProfil.setText("PROFIL SAYA");
+        btnProfil.setContentAreaFilled(false);
+        btnProfil.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnProfil.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProfilActionPerformed(evt);
+            }
+        });
+
+        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 12)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel4.setText("PENGGUNA");
+
+        btnKeluar.setBackground(new java.awt.Color(5, 22, 26));
+        btnKeluar.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnKeluar.setForeground(new java.awt.Color(255, 255, 255));
+        btnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/logout.png"))); // NOI18N
+        btnKeluar.setText("KELUAR");
+        btnKeluar.setContentAreaFilled(false);
+        btnKeluar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnKeluarActionPerformed(evt);
+            }
+        });
+
+        jLabel6.setFont(new java.awt.Font("Times New Roman", 1, 12)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel6.setText("INFORMASI");
+
+        btnProfil1.setBackground(new java.awt.Color(5, 22, 26));
+        btnProfil1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnProfil1.setForeground(new java.awt.Color(255, 255, 255));
+        btnProfil1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Logo/home.png"))); // NOI18N
+        btnProfil1.setText("TENTANG KOST");
+        btnProfil1.setContentAreaFilled(false);
+        btnProfil1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnProfil1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProfil1ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnProfil1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnProfil, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnCariKamar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnKeluar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel4)
+                            .addComponent(jLabel6))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(btnPesananSaya, javax.swing.GroupLayout.DEFAULT_SIZE, 264, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(45, 45, 45)
+                .addComponent(jLabel3)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnCariKamar, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnPesananSaya, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnProfil, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnProfil1, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 266, Short.MAX_VALUE)
+                .addComponent(btnKeluar, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        jLabel10.setFont(new java.awt.Font("Stencil", 1, 24)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(5, 22, 26));
+        jLabel10.setText("Pesanan Saya");
+
+        lblHalo.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        lblHalo.setForeground(new java.awt.Color(7, 46, 51));
+        lblHalo.setText("null");
+
+        btnUpload.setBackground(new java.awt.Color(7, 46, 51));
+        btnUpload.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnUpload.setForeground(new java.awt.Color(255, 255, 255));
+        btnUpload.setText("UPLOAD BUKTI TRANSFER");
+        btnUpload.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUploadActionPerformed(evt);
+            }
+        });
+
+        jScrollPane1.setBackground(new java.awt.Color(255, 255, 255));
+
+        jtbPesanan.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
+        jtbPesanan.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "No", "Nomor Kamar", "Check-In", "Check-Out", "Total Harga", "Status"
+            }
+        ));
+        jtbPesanan.setRowHeight(30);
+        jtbPesanan.setSelectionBackground(new java.awt.Color(12, 112, 117));
+        jtbPesanan.setShowHorizontalLines(true);
+        jtbPesanan.setShowVerticalLines(true);
+        jScrollPane1.setViewportView(jtbPesanan);
+
+        btnRefress.setBackground(new java.awt.Color(7, 46, 51));
+        btnRefress.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnRefress.setForeground(new java.awt.Color(255, 255, 255));
+        btnRefress.setText("REFRESS DATA");
+        btnRefress.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefressActionPerformed(evt);
+            }
+        });
+
+        btnCariKamar2.setFont(new java.awt.Font("Times New Roman", 0, 12)); // NOI18N
+        btnCariKamar2.setForeground(new java.awt.Color(12, 112, 117));
+        btnCariKamar2.setText("Cari Kamar");
+        btnCariKamar2.setContentAreaFilled(false);
+        btnCariKamar2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCariKamar2ActionPerformed(evt);
+            }
+        });
+
+        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel5.setText(">");
+
+        btnPesananSaya2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        btnPesananSaya2.setForeground(new java.awt.Color(5, 22, 26));
+        btnPesananSaya2.setText("Pesanan Saya");
+        btnPesananSaya2.setContentAreaFilled(false);
+        btnPesananSaya2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesananSaya2ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel6Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel6Layout.createSequentialGroup()
+                                .addComponent(btnRefress, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(jPanel6Layout.createSequentialGroup()
+                                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(jPanel6Layout.createSequentialGroup()
+                                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 475, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addGroup(jPanel6Layout.createSequentialGroup()
+                                                .addComponent(btnCariKamar2)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(jLabel5)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(btnPesananSaya2))
+                                            .addComponent(lblHalo, javax.swing.GroupLayout.PREFERRED_SIZE, 475, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(0, 446, Short.MAX_VALUE))
+                                    .addComponent(jScrollPane1))
+                                .addContainerGap())))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 255, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())))
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCariKamar2)
+                    .addComponent(jLabel5)
+                    .addComponent(btnPesananSaya2))
+                .addGap(18, 18, 18)
+                .addComponent(jLabel10)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblHalo)
+                .addGap(18, 18, 18)
+                .addComponent(btnRefress, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
+                .addComponent(btnUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        jPanel4.add(jPanel6, java.awt.BorderLayout.CENTER);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jtfCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtfCariActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jtfCariActionPerformed
+
+    private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
+        // TODO add your handling code here:
+        String keyword = jtfCari.getText();
+        
+        // Panggil method load dengan kata kunci tersebut
+        loadTabelPesanan(keyword);
+    }//GEN-LAST:event_btnCariActionPerformed
+
+    private void btnUploadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUploadActionPerformed
+        // TODO add your handling code here:
+        int baris = jtbPesanan.getSelectedRow();
+
+        if (baris == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Pilih pesanan yang ingin dibayar!");
+            return;
+        }
+
+        String status = jtbPesanan.getValueAt(baris, 5).toString();
+
+        // Validasi: Hanya pesanan 'pending' yang boleh dibayar
+        if (!status.equalsIgnoreCase("pending")) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Pesanan ini sudah dibayar atau sedang diverifikasi.");
+            return;
+        }
+
+        // Ambil ID Booking dan Harga dari baris yang dipilih
+        String idBooking = jtbPesanan.getValueAt(baris, 0).toString();
+        String totalHarga = jtbPesanan.getValueAt(baris, 4).toString();
+
+        // Buka JDialog Form Konfirmasi Bayar
+        MenuUploadBukti formBayar = new MenuUploadBukti(this, true, idBooking, totalHarga);
+        formBayar.setVisible(true);
+
+        // Refresh tabel setelah form bayar ditutup
+        loadTabelPesanan("");
+    }//GEN-LAST:event_btnUploadActionPerformed
+
+    private void btnCariKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariKamarActionPerformed
+        // TODO add your handling code here:
+        MenuCariKamar reg = new MenuCariKamar();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnCariKamarActionPerformed
+
+    private void btnCariKamar2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariKamar2ActionPerformed
+        // TODO add your handling code here:
+        MenuCariKamar reg = new MenuCariKamar();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnCariKamar2ActionPerformed
+
+    private void btnPesananSayaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesananSayaActionPerformed
+        // TODO add your handling code here:
+        MenuPesananSaya reg = new MenuPesananSaya();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnPesananSayaActionPerformed
+
+    private void btnPesananSaya2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesananSaya2ActionPerformed
+        // TODO add your handling code here:
+        MenuPesananSaya reg = new MenuPesananSaya();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnPesananSaya2ActionPerformed
+
+    private void btnProfilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfilActionPerformed
+        // TODO add your handling code here:
+        MenuProfilSaya reg = new MenuProfilSaya();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnProfilActionPerformed
+
+    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKeluarActionPerformed
+        // TODO add your handling code here:
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Apakah Anda yakin ingin keluar dari akun ini?",
+                "Konfirmasi Log Out",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+
+        // 2. Cek pilihan pengguna
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            FormLogin login = new FormLogin();
+            login.setVisible(true);
+            this.dispose(); 
+        }
+    }//GEN-LAST:event_btnKeluarActionPerformed
+
+    private void btnRefressActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefressActionPerformed
+        // TODO add your handling code here:
+        jtfCari.setText("");
+        
+        // 2. Muat ulang tabel dengan kata kunci kosong (tampilkan semua data)
+        loadTabelPesanan("");
+    }//GEN-LAST:event_btnRefressActionPerformed
+
+    private void btnProfil1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfil1ActionPerformed
+        // TODO add your handling code here:
+        TentangKost reg = new TentangKost();
+        reg.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnProfil1ActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(MenuPesananSaya.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(MenuPesananSaya.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(MenuPesananSaya.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(MenuPesananSaya.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new MenuPesananSaya().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCari;
+    private javax.swing.JButton btnCariKamar;
+    private javax.swing.JButton btnCariKamar2;
+    private javax.swing.JButton btnKeluar;
+    private javax.swing.JButton btnPesananSaya;
+    private javax.swing.JButton btnPesananSaya2;
+    private javax.swing.JButton btnProfil;
+    private javax.swing.JButton btnProfil1;
+    private javax.swing.JButton btnRefress;
+    private javax.swing.JButton btnUpload;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jtbPesanan;
+    private javax.swing.JTextField jtfCari;
+    private javax.swing.JLabel lblHalo;
+    private javax.swing.JLabel lblSesion;
+    // End of variables declaration//GEN-END:variables
+}
